@@ -1,3 +1,4 @@
+// 把 sw.js 放進獨立環境執行，用記憶體模擬快取，測試安裝、離線讀取和背景更新。
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
@@ -15,6 +16,7 @@ function worker() {
   };
   const context = {
     URL, clearTimeout, setTimeout: fn => { context.timeout = fn; },
+    // 預存時直接檢查本機檔案，用網址當作回應內容，不會真的連網。
     fetch: async url => {
       assert.ok(statSync(new URL("../" + url.slice(scope.length), import.meta.url)).isFile() || url === scope);
       return new Response(url);
@@ -35,6 +37,7 @@ function worker() {
     },
   };
   vm.runInNewContext(read("sw.js"), context);
+  // response 是頁面收到的回應。等到 done 完成，才代表背景工作也做完了。
   function fire(type, props = {}) {
     const pending = [];
     let response;
@@ -83,6 +86,7 @@ test("漏檔補齊才回報可離線，斷線時帶參數也能重開", async ()
 test("網路逾時先回快取，晚到的版本仍會更新，錯誤頁不覆蓋", async () => {
   const w = worker();
   await w.fire("install").done;
+  // 先讓請求停在等待中，手動觸發逾時後再送回新版，重現網路慢的情況。
   let finish;
   w.context.fetch = () => new Promise(resolve => { finish = resolve; });
   const request = w.get("app.js");

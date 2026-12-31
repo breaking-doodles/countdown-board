@@ -1,3 +1,4 @@
+// 串起 index.html 的行程表和看板。倒數交給 countdown-core.js，公播操作交給 display.js。
 import { setupDisplay } from "./display.js";
 import {
   STORAGE_KEY, LIMIT, parseSchedule, valid, occurrence, upcoming, pick, untilNextSecond, phase, formatDuration, messages,
@@ -7,6 +8,7 @@ const $ = id => document.getElementById(id);
 const stage = $("stage");
 const form = $("editor");
 let items = [];
+// 記住正在修改的行程物件，清單重新排序後仍能找到同一筆。
 let editing = null;
 let unsaved = false;
 let sortedMinute;
@@ -23,6 +25,7 @@ function draft() {
   };
 }
 
+// 依當地時間重排行程、重建清單，再更新縮圖或公播畫面。
 function refresh() {
   const now = Date.now();
   sortedMinute = Math.floor(now / 60000);
@@ -75,6 +78,7 @@ function resetForm() {
   $("name").setCustomValidity("");
 }
 
+// 寫入失敗時保留分頁裡的行程，讓現場人員仍能公播。
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -90,6 +94,7 @@ $("cancel").onclick = () => {
   refresh();
 };
 form.oninput = event => {
+  // 等輸入法組字完成再限制字數，避免截斷還在選的字。
   if (event.isComposing) return;
   const field = $("name");
   field.setCustomValidity("");
@@ -119,10 +124,12 @@ function stamp(event) {
   return (date.getMonth() + 1) + "/" + date.getDate() + " " + event.item.time;
 }
 
+// 只更新目前看得到的看板。每次都用電腦時間重算，休眠後也能接上進度。
 function tick() {
   const preview = stage.hidden;
   const board = $(preview ? "preview" : "display").firstElementChild;
   const now = Date.now();
+  // 每天重複的行程過了停留時間會排到隔天。跨分鐘時才檢查順序，避免每秒重建清單。
   if (preview && Math.floor(now / 60000) !== sortedMinute) {
     if (items.some((item, i) => i && occurrence(item, now) < occurrence(items[i - 1], now))) {
       return refresh();
@@ -131,9 +138,11 @@ function tick() {
   }
   const demo = preview && $("demo").value !== "";
   const input = preview && draft();
+  // 試看時用草稿暫代原本那筆，送出表單前不改動行程表。
   const schedule = valid(input) && (editing || items.length < LIMIT) ? [...items.filter(it => it !== editing), input] : items;
   const events = upcoming(schedule, now);
   let [current, next] = pick(events, now);
+  // 試看只指定剩餘秒數。沒有草稿或行程可用時，就用範例填滿縮圖。
   if (demo) {
     const item = valid(input) ? input : current?.item ?? items[0] ??
       { name: "塗鴉接力", time: "15:00", type: "event", date: "" };
@@ -173,6 +182,7 @@ const controls = setupDisplay({
   },
 });
 
+// 重新整理後也能從 #show 恢復公播。只有按下開始按鈕才會一併要求全螢幕。
 function show() {
   if (!items.length) {
     history.replaceState(null, "", location.pathname + location.search);

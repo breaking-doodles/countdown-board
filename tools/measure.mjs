@@ -1,4 +1,5 @@
 // Windows 現場量測，Chrome 和預覽站都只用本次建立的程序。
+// 搭配 preview.mjs 開啟 index.html，檢查看板在不同尺寸下的排版和離線重載。
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -14,6 +15,7 @@ const chrome = spawn(process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/
 let id = 0, buffer = "", sessionId;
 const pending = new Map();
 chrome.stdio[4].setEncoding("utf8").on("data", chunk => {
+  // Chrome 用空字元分隔訊息。一次讀取可能只收到半段，最後一段留到下次再拼。
   const lines = (buffer + chunk).split("\0");
   buffer = lines.pop();
   for (const line of lines) {
@@ -22,17 +24,20 @@ chrome.stdio[4].setEncoding("utf8").on("data", chunk => {
     pending.delete(message.id);
   }
 });
+// 透過管線送出 Chrome 偵錯指令，依編號把回覆交給對應的請求。
 function send(method, params = {}) {
   return new Promise((resolve, reject) => {
     pending.set(++id, msg => msg.error ? reject(Error(msg.error.message)) : resolve(msg.result));
     chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + "\0");
   });
 }
+// 在分頁內執行傳入的程式，等結果完成後把值帶回 Node.js。
 async function run(expression) {
   const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
   if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || expression);
   return result.result.value;
 }
+// 等到 display.js 確認可離線使用，才開始量測或檢查重載結果。
 async function loaded() {
   for (let i = 0; i < 100; i++) {
     if (await run('document.querySelector("#offline")?.textContent === "可離線使用"')) return;
@@ -57,7 +62,9 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     assert.ok(await run("document.documentElement.scrollWidth <= innerWidth"), "設定頁 " + width);
     await run('location.hash = "show"; new Promise(r => window.addEventListener("hashchange", () => r(true), {once:true}))');
+    // 字型載入後文字寬度可能改變，等字型就緒再量。
     await run("document.fonts.ready.then(() => true)");
+    // 逐一套用不同長度的倒數文字。用上一項的下緣檢查下一項有沒有重疊。
     const issues = await run(`(() => {
       const board = document.querySelector("#display .board");
       const errors = [];
@@ -82,6 +89,7 @@ try {
     assert.deepEqual(issues, []);
     await run('document.body.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}))');
   }
+  // 模擬斷線後加上查詢參數重開首頁，確認 sw.js 能找到快取，行程也還在。
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline:true, latency:0, downloadThroughput:0, uploadThroughput:0 });
   await send("Page.navigate", { url: url + "?offline" });

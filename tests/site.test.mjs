@@ -1,3 +1,4 @@
+// 讀取 index.html、樣式和部署清單，檢查本站檔案與分享資訊。比對原始文字時也會讀到註解。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -8,6 +9,7 @@ const html = read("index.html");
 
 test("頁面引用的檔案都存在，沒有外部資源", () => {
   for (const [, ref] of html.matchAll(/\b(?:href|src)="([^"#][^"]*)"/g)) {
+    // 回入口網站的連結指向另一個站，不在看板的檔案清單裡。
     if (ref === "/doodle-portal/") continue;
     assert.doesNotMatch(ref, /^(?:https?:)?\/\//);
     assert.ok(existsSync(url(ref)), ref);
@@ -28,6 +30,7 @@ test("分享標籤和 1200 × 630 預覽圖都在", () => {
   assert.ok(html.includes('property="og:title" content="亂入中倒數看板"'));
   const png = readFileSync(url("assets/share.png"));
   assert.equal(png.toString("ascii", 1, 4), "PNG");
+  // PNG 檔頭從位移 16 和 20 開始各用 4 個位元組記錄寬、高，高位元組在前。
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
 });

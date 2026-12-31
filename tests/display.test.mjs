@@ -1,7 +1,9 @@
+// 在 Node.js 模擬瀏覽器事件，測試 display.js 的公播操作和防休眠功能。
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setupDisplay } from "../display.js";
 
+// 每個測試都有自己的畫面和操作紀錄。結束後還原全域屬性，避免影響下一個測試。
 function screen(t) {
   const actions = [];
   const stage = { focus() {}, classList: { toggle(_, value) { stage.idle = value; } } };
@@ -42,6 +44,7 @@ test("拒絕全螢幕仍可公播，掉出全螢幕也留在觀眾畫面", async
 
 test("觸控喚出控制列，三秒後隱藏，忽略長按、組字及修飾鍵", t => {
   const { stage, hud, actions, document } = screen(t);
+  // 攔下計時器，先核對延遲時間，再直接呼叫隱藏控制列的函式。
   const timer = t.mock.method(globalThis, "setTimeout", () => 1);
   stage.onpointerdown();
   assert.equal(hud.hidden, false);
@@ -69,6 +72,7 @@ test("防休眠不重複申請，回分頁重新取得，離開時釋放", async
   assert.equal(locks.length, 1);
   await locks[0].release();
   document.onvisibilitychange();
+  // 讓切回分頁後的非同步申請先接到新鎖，再測試退出時能不能釋放。
   await Promise.resolve();
   controls.exit();
   assert.ok(locks[1].released);
