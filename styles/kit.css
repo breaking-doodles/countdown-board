@@ -1,0 +1,261 @@
+/* 亂入中小工具共用樣式，先載入 tokens.css。原檔在 doodle-brand/kit/kit.css，不要直接改工具裡的複製檔；各自的版面寫在 tool.css。 */
+:root {
+  --heading: "Sarasa Mono TC", "Microsoft JhengHei", sans-serif;
+  --body: "GenSekiGothic TW", "Microsoft JhengHei", sans-serif;
+  /* 小工具的 tokens.css 是精簡版，沒有這幾個；值和 doodle-brand/tokens/tokens.css 相同。 */
+  --white: #ffffff;
+  --pale-teal: #a4e0df;
+  --teal-ink: #006f73;
+  --muted: #595959;
+  --radius-md: 10px;
+  /* 規範要的顆粒質感，用細雜訊疊在漸層上；圖案不限，不必放星芒或灰圓。 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .25 0 0 0 0 .25 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  --radius: 12px;
+  --shadow: 5px 5px 0 var(--teal);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(var(--white), var(--mist) 55%, var(--white));
+  color: var(--charcoal);
+  font: 400 16px/1.5 var(--body);
+}
+
+/* 頁首：左邊白底放 Logo，中間兩隻吉祥物，Clipdrop 的對話框喊出工具名稱，右邊箭頭路牌返回。 */
+.kit-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0 28px;
+  min-height: 92px;
+  padding-right: clamp(24px, 3.5vw, 56px);
+  background: url(../assets/shapes/halftone.svg) center bottom / 240px auto repeat-x,
+    var(--grain),
+    linear-gradient(var(--pale-teal), var(--teal));
+  background-blend-mode: screen, normal, normal;
+}
+.kit-header img { display: block; flex: none; width: auto; }
+.kit-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  gap: 12px;
+  padding: 0 28px 0 clamp(24px, 3.5vw, 56px);
+  border-radius: 0 46px 46px 0;
+  background: var(--white);
+}
+.kit-brand img { height: 40px; }
+.kit-say { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.kit-say img { height: 60px; }
+.kit-say img:last-child { height: 70px; }
+.kit-say .kit-title {
+  position: relative;
+  margin-left: 12px;
+  padding: 8px 28px 9px;
+  border: 3px solid var(--charcoal);
+  border-radius: 46px;
+  background: var(--white);
+  font-size: clamp(26px, 2.5vw, 36px);
+}
+/* 尖角指向 Clipdrop，白色蓋掉外框做出開口。 */
+.kit-say .kit-title::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 12px);
+  left: -19px;
+  width: 26px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M26 1 2 15l24 8z' fill='%23fff'/%3E%3Cpath d='M20 4 2 15l19 6' fill='none' stroke='%23414141' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* 淡淡的英文塗鴉只在寬螢幕出現，放不下就不放。 */
+.kit-header::after {
+  content: "";
+  order: 1;
+  flex: 1 1 0;
+  align-self: stretch;
+  background: url(../assets/logo/lockup-en-arrows.svg) right center / auto 112px no-repeat;
+  opacity: .42;
+}
+/* 返回鍵是箭頭路牌：青色頭、粉紅尾。--sign 是看得到的高度，可以按的範圍固定 44px。 */
+.kit-back {
+  --sign: 44px;
+  position: relative;
+  order: 2;
+  margin-left: auto;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 24px 0 31px;
+  background: linear-gradient(var(--white) 0 0) 22px center / calc(100% - 30px) calc(var(--sign) - 4px) no-repeat,
+    linear-gradient(var(--charcoal) 0 0) 22px center / calc(100% - 30px) var(--sign) no-repeat;
+  color: var(--charcoal);
+  font: 700 15px var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.kit-back::before, .kit-back::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--sign) / 2);
+  height: var(--sign);
+}
+.kit-back::before {
+  left: 0;
+  width: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 44' preserveAspectRatio='none'%3E%3Cpath d='M24 1H20L2 22 20 43H24' fill='%2340c2c2' stroke='%23414141' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.kit-back::after { right: 0; width: 10px; border: 2px solid var(--charcoal); background: var(--pink); }
+.kit-back:hover { text-decoration: underline; }
+.kit-title {
+  display: inline-block;
+  margin: 0;
+  font: 700 clamp(28px, 2.8vw, 40px)/1.2 var(--heading);
+  overflow-wrap: anywhere;
+}
+.kit-lead { margin: 8px 0 0; color: var(--muted); }
+
+/* 桌牌與拼貼的章節標題加 kit-section，定位標沿左側對齊。 */
+.kit-section {
+  position: relative;
+  margin: 0;
+  padding-left: 22px;
+  font: 700 22px/1.4 var(--heading);
+}
+.kit-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  background: url(../assets/shapes/marker-pin.svg) top center / contain no-repeat,
+    linear-gradient(var(--pink) 0 0) center / 2px 100% no-repeat;
+}
+.kit-panel { background: var(--white); border: 1px solid var(--grey); border-radius: var(--radius); }
+
+/* 網點只提亮舞台底部，保留中央操作區。 */
+.kit-stage {
+  color: var(--charcoal);
+  border-radius: var(--radius);
+  background: url(../assets/shapes/halftone.svg) center bottom / 240px auto repeat-x,
+    var(--grain),
+    linear-gradient(var(--pale-teal), var(--teal) 90%);
+  background-blend-mode: screen, normal, normal;
+}
+.kit-stage .kit-lead { color: inherit; }
+
+/* 合照與拼貼等待選檔時，在 kit-stage 內用 kit-empty 包住插圖、提示和按鈕。 */
+.kit-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: clamp(24px, 5vw, 72px) 16px;
+  text-align: center;
+}
+.kit-button, .kit-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  background: var(--white);
+  color: var(--charcoal);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kit-button {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 2px solid var(--charcoal);
+  border-radius: var(--radius);
+  font: 700 17px var(--body);
+  text-decoration: none;
+}
+.kit-button.is-primary { background: var(--teal); box-shadow: 4px 4px 0 var(--charcoal); }
+.kit-button:hover:not(:disabled) { background: var(--pale-teal); }
+.kit-stage .kit-button.is-primary { background: var(--charcoal); color: var(--white); box-shadow: none; }
+.kit-stage .kit-button.is-primary:hover:not(:disabled) { background: var(--muted); }
+.kit-button:active { transform: translate(2px, 2px); box-shadow: none; }
+.kit-button:disabled { opacity: .5; cursor: not-allowed; }
+.kit-option {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--grey);
+  border-radius: var(--radius-md);
+  font: 700 16px var(--body);
+}
+.kit-option:hover { border-color: var(--charcoal); }
+.kit-option[aria-pressed="true"], .kit-option:has(input:checked) {
+  border-color: var(--teal-ink);
+  background: color-mix(in srgb, var(--teal) 20%, var(--white));
+  box-shadow: inset 0 0 0 1.5px var(--teal-ink);
+}
+.kit-label { font: 700 17px/1.4 var(--body); }
+.kit-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid var(--muted);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--charcoal);
+  font: 400 17px var(--body);
+}
+/* 頁尾左邊放版權，右邊二選一：預設系所署名，加 is-slogan 換成英文標語。年份由 kit/year.js 更新。 */
+.kit-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 22px clamp(24px, 3.5vw, 56px) 16px;
+  background: linear-gradient(var(--pink) 0 0) left 5px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--pink) 0 1px, transparent 1px 12px) top / 100% 11px no-repeat;
+  color: var(--muted);
+  font-size: 14px;
+}
+.kit-slogan { color: var(--teal-ink); font-family: var(--heading); font-weight: 700; }
+.kit-footer:not(.is-slogan) .kit-slogan, .kit-footer.is-slogan .kit-credit { display: none; }
+:focus-visible {
+  outline: 3px solid var(--charcoal);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--white) !important;
+}
+@media (max-width: 1279px) {
+  .kit-header::after { display: none; }
+}
+@media (max-width: 1024px) {
+  .kit-header { gap: 0 12px; }
+  .kit-brand { gap: 10px; padding: 0 18px 0 20px; }
+  .kit-brand img { height: 32px; }
+  .kit-say { gap: 10px; }
+  .kit-say img { height: 40px; }
+  .kit-say img:last-child { height: 46px; }
+  .kit-say .kit-title { padding: 8px 20px; font-size: 24px; }
+}
+/* 手機兩行：Logo 和返回鍵一行，吉祥物和標題一行。 */
+@media (max-width: 760px) {
+  .kit-header { flex-wrap: wrap; gap: 0; min-height: 0; padding: 0 12px 6px 0; }
+  .kit-brand { height: 46px; gap: 8px; padding: 0 18px 0 14px; border-radius: 0 0 23px 0; }
+  .kit-brand img { height: 26px; }
+  .kit-back { --sign: 36px; padding: 0 20px 0 27px; }
+  .kit-say { order: 3; flex-basis: 100%; gap: 6px; padding: 3px 0 0 10px; }
+  .kit-say img { height: 36px; }
+  .kit-say img:last-child { height: 40px; }
+  .kit-say .kit-title { margin-left: 10px; padding: 3px 14px 4px; border-width: 2.5px; font-size: clamp(20px, 5.9vw, 23px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .kit-button:active { transform: none; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .kit-option:is([aria-pressed="true"], :has(input:checked)) { border: 3px double Highlight; }
+  .kit-footer { border-top: 1px solid CanvasText; }
+  .kit-back { border: 1px solid LinkText; }
+}
