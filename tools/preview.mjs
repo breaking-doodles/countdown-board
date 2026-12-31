@@ -1,4 +1,4 @@
-/** 本機預覽：npm start，然後開 http://127.0.0.1:4188/countdown-board/ 。只開給這台電腦。 */
+/** 本機預覽：npm start，然後開 http://127.0.0.1:4194/countdown-board/ 。只開給這台電腦。 */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -19,4 +19,4 @@ const server = createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("找不到檔案");
   }
-}).listen(Number(process.env.PORT ?? 4188), "127.0.0.1", () => console.log("http://127.0.0.1:" + server.address().port + base));
+}).listen(Number(process.env.PORT ?? 4194), "127.0.0.1", () => console.log("http://127.0.0.1:" + server.address().port + base));
