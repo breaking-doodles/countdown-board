@@ -1,6 +1,6 @@
 import { setupDisplay } from "./display.js";
 import {
-  STORAGE_KEY, LIMIT, parseSchedule, valid, occurrence, upcoming, phase, formatDuration, messages,
+  STORAGE_KEY, LIMIT, parseSchedule, valid, occurrence, upcoming, pick, untilNextSecond, phase, formatDuration, messages,
 } from "./countdown-core.js";
 
 const $ = id => document.getElementById(id);
@@ -133,7 +133,7 @@ function tick() {
   const input = preview && draft();
   const schedule = valid(input) && (editing || items.length < LIMIT) ? [...items.filter(it => it !== editing), input] : items;
   const events = upcoming(schedule, now);
-  let [current, next] = events;
+  let [current, next] = pick(events, now);
   if (demo) {
     const item = valid(input) ? input : current?.item ?? items[0] ??
       { name: "塗鴉接力", time: "15:00", type: "event", date: "" };
@@ -198,4 +198,8 @@ function followHash() {
 window.onhashchange = followHash;
 refresh();
 followHash();
-setInterval(tick, 1000);
+// 每次對齊整秒，長時間播放才不會跳秒。
+(function loop() {
+  tick();
+  setTimeout(loop, untilNextSecond(Date.now()));
+})();

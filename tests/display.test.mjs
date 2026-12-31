@@ -22,7 +22,7 @@ function screen(t) {
   return { ...nodes, actions, controls, document, navigator };
 }
 
-test("拒絕全螢幕仍可公播，主動退出和瀏覽器 Esc 分開處理", async t => {
+test("拒絕全螢幕仍可公播，掉出全螢幕也留在觀眾畫面", async t => {
   const { controls, document, stage, actions, offline } = screen(t);
   assert.equal(offline.textContent, "這個瀏覽器不支援");
   await controls.fullscreen();
@@ -33,6 +33,9 @@ test("拒絕全螢幕仍可公播，主動退出和瀏覽器 Esc 分開處理", 
   document.onfullscreenchange();
   assert.ok(!stage.hidden);
   document.onfullscreenchange();
+  assert.ok(!stage.hidden);
+  assert.deepEqual(actions, []);
+  controls.exit();
   assert.ok(stage.hidden);
   assert.deepEqual(actions, ["退出"]);
 });
