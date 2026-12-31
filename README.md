@@ -49,7 +49,7 @@ flowchart LR
 本機開發用 Node.js 20，無須安裝套件。
 
 ```powershell
-npm start    # 開啟 http://127.0.0.1:4188/countdown-board/
+npm start    # 開啟 http://127.0.0.1:4194/countdown-board/
 ```
 
 ## 專案結構

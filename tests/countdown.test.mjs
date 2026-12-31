@@ -1,3 +1,4 @@
+// 測試 countdown-core.js 的行程驗證與倒數規則。直接傳入指定時刻，不必等真實時間經過。
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -6,6 +7,7 @@ import {
 
 const daily = { name: "開幕", date: "", time: "00:00", type: "open" };
 const once = { name: "接力", date: "2028-02-29", time: "10:00", type: "event" };
+// 測試的日期時間省略時區，跟看板一樣使用電腦的當地時間。
 const at = value => +new Date(value);
 
 test("壞資料逐筆略過，保留閏日與每天的行程，最多十二筆", () => {
@@ -46,5 +48,6 @@ test("同一時刻的行程輪流顯示，下一場是更晚的時刻", async ()
   assert.deepEqual(pick(events, 0).map(e => e.id), ["a", "c"]);
   assert.deepEqual(pick(events, 5000).map(e => e.id), ["b", "c"]);
   assert.deepEqual(pick([], 0), [undefined, undefined]);
+  // 離整秒還有 3 毫秒，再加上 15 毫秒緩衝。
   assert.equal(untilNextSecond(1997), 18);
 });

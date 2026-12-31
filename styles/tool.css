@@ -1,3 +1,4 @@
+/* index.html 的設定頁與公播版面。app.js 依倒數階段切換樣式，display.js 控制閒置狀態。 */
 main { width: min(1220px, 92%); margin: 32px auto; }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 main > .row { margin-bottom: 22px; }
@@ -5,8 +6,10 @@ main > .row { margin-bottom: 22px; }
 #offline::before { content: "●"; margin-right: 6px; }
 .workspace section { min-width: 0; }
 #editor .kit-input { display: block; width: 100%; min-width: 0; margin-top: 5px; }
+/* 縮圖與公播各自當容器。1cqw 是容器寬度的 1%，1cqh 是高度的 1%。 */
 #preview, #display { container-type: size; }
 #preview { aspect-ratio: 16/9; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+/* 公播區鋪滿視窗，閒置時連同控制列一起隱藏游標。 */
 #stage { position: fixed; inset: 0; outline: none; overflow: hidden; }
 #display { position: absolute; inset: 0; }
 #stage.idle { cursor: none; }
@@ -24,12 +27,14 @@ main > .row { margin-bottom: 22px; }
   border-radius: var(--radius);
 }
 #hud button { padding: 0 clamp(6px, 2vw, 22px); font-size: clamp(14px, 4vw, 18px); }
+/* 窄螢幕的設定頁頂列，讓開始按鈕獨占一行。 */
 @media (max-width: 560px) {
   main { margin: 18px auto; }
   main > .row { justify-content: space-between; }
   #offline { margin-left: 0; }
   #start { width: 100%; }
 }
+/* 行程表與試看區。欄寬下限設為零，讓欄位能縮到比內容更窄。 */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
@@ -48,6 +53,7 @@ main > .row { margin-bottom: 22px; }
 }
 label { font-weight: 700; min-width: 0; }
 #editor .row { grid-column: 1/-1; justify-content: end; }
+/* 行程清單、提示與試看選單。 */
 #count, #notice { color: var(--teal-ink); }
 #list { padding: 0; }
 #list li {
@@ -62,12 +68,14 @@ label { font-weight: 700; min-width: 0; }
 button:disabled { opacity: .55; cursor: default; }
 #demo { width: auto; flex: 1; }
 #preview { width: 100%; outline: 2px solid var(--charcoal); margin-bottom: 16px; }
+/* 視窗縮窄時，先把試看區移到下方，再把表單改成單欄。 */
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 510px) {
   #editor { grid-template-columns: minmax(0, 1fr); }
 }
+/* 看板背景。上方網點逐漸淡出，下方色塊加高，傾斜後超出的部分由看板裁掉。 */
 .board {
   position: relative;
   height: 100%;
@@ -99,6 +107,7 @@ button:disabled { opacity: .55; cursor: default; }
   z-index: 1;
   white-space: nowrap;
 }
+/* 標誌與倒數文字。寬、高算出的尺寸取較小值，讓直式和橫式都能放得下。 */
 .signature { top: 5%; display: flex; justify-content: center; gap: 2cqh; }
 .signature img { height: min(8cqh, 10cqw); }
 .board strong { top: 18%; font-size: min(10cqh, 5.8cqw); }
@@ -109,11 +118,13 @@ button:disabled { opacity: .55; cursor: default; }
   font-size: min(23cqh, 20cqw);
   color: var(--teal-ink);
 }
+/* 加上天數後文字較長，縮小字級。最後一分鐘只剩分秒，可以放大。 */
 .days [role=timer] { font-size: min(19cqh, 8cqw); }
 .rush [role=timer] { font-size: min(26cqh, 28cqw); }
 .board .target { top: 59%; font-size: min(5.5cqh, 7cqw); }
 .board .next { top: 68%; font-size: min(4cqh, 3.1cqw); }
 .now strong, .end strong { top: 36%; font-size: min(14cqh, 7.5cqw); }
+/* 吉祥物動作。左右兩邊的 --side 正負相反，讓同一套動畫能往相反方向移動。 */
 .board > img {
   --side: 1;
   width: auto;
@@ -129,6 +140,7 @@ button:disabled { opacity: .55; cursor: default; }
 .bounce > img { left: 10%; animation: hop .65s ease-out infinite alternate; }
 .bounce .right { left: auto; right: 10%; }
 .rush > img, .now > img {
+  /* 45cqw 以看板寬度計算，100% 是圖片本身的寬度。扣掉圖寬，兩張圖的內側就落在 49% 和 51%。 */
   --shift: calc(var(--side) * (45cqw - 100%));
   transform: translateX(var(--shift));
   animation: dash .9s ease-out;
@@ -137,6 +149,7 @@ button:disabled { opacity: .55; cursor: default; }
   transform-origin: bottom center;
   animation: waveBye 1.9s ease-in-out infinite alternate;
 }
+/* 動作細節。揮手時沿用會合的位置，沒有設定偏移量就留在原位。 */
 @keyframes drift { to { transform: rotate(calc(var(--side) * 6deg)); } }
 @keyframes arrive {
   from { transform: translateX(calc(var(--side) * var(--entry, -70%))); }
@@ -149,12 +162,14 @@ button:disabled { opacity: .55; cursor: default; }
   from { transform: translateX(var(--shift, 0px)) rotate(-6deg); }
   to { transform: translateX(var(--shift, 0px)) rotate(6deg); }
 }
+/* 直式看板下移標誌與標題，縮短吉祥物進場的水平距離。 */
 @container (aspect-ratio < 1) {
   .signature { top: 10%; }
   .board strong { top: 23%; }
   .now strong, .end strong { top: 38%; }
   .walk > img { --entry: -43%; }
 }
+/* 減少動態效果時停用動畫，用固定姿勢區分階段。 */
 @media (prefers-reduced-motion: reduce) {
   .board > img { animation: none; }
   .walk > img { transform: rotate(calc(var(--side) * 5deg)); }

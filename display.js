@@ -1,9 +1,11 @@
+// 接上 index.html 的公播控制列和快捷鍵，回傳操作方法給 app.js。離線狀態由 sw.js 回報。
 export function setupDisplay({ tick, act, keyToAction, onExit }) {
   const byId = id => document.getElementById(id);
   const stage = byId("stage");
   const hud = byId("hud");
   let lock;
   let requesting = false;
+  // 同一時間只送出一次防休眠申請。等待期間若已離開公播或切到背景，取得後就釋放。
   async function acquireLock() {
     if (stage.hidden || document.hidden || requesting || !navigator.wakeLock || (lock && !lock.released)) return;
     requesting = true;
@@ -18,6 +20,7 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
   }
 
   let idle;
+  // 每次叫出控制列都重新計時。隱藏前若焦點還在按鈕上，就把焦點移回看板。
   function showHud(visible) {
     clearTimeout(idle);
     if (!visible && hud.contains(document.activeElement)) stage.focus();
@@ -27,6 +30,7 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
   }
   stage.onpointermove = stage.onpointerdown = () => showHud(true);
 
+  // 先隱藏公播區，讓 app.js 的 onExit 更新設定頁縮圖。接著清掉網址的公播標記。
   function exit() {
     showHud(false);
     stage.hidden = true;
@@ -62,6 +66,7 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
   document.onkeydown = event => {
     if (stage.hidden || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
         event.target.closest("input, textarea, select, [contenteditable]")) return;
+    // 按鈕有焦點時，保留空白鍵原本的點擊功能。
     if (event.key === " " && event.target.closest("button")) return;
     const action = keyToAction(event.key);
     if (!action) return;
@@ -70,6 +75,7 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
     act(action);
   };
 
+  // 切回分頁時補更新畫面，並重新申請可能已被瀏覽器釋放的防休眠鎖。
   document.onvisibilitychange = () => {
     if (!document.hidden) {
       tick();
@@ -78,6 +84,7 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
   };
 
   let retry;
+  // 等到服務工作程式啟用後，再透過專用通道詢問預存檔案是否齊全。
   async function checkOffline() {
     clearTimeout(retry);
     const status = byId("offline");

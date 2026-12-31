@@ -1,7 +1,9 @@
+// 替 index.html 和公播資源提供離線快取，並回覆 display.js 的離線狀態查詢。
 const CACHE_PREFIX = "countdown-board-";
 const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const NETWORK_TIMEOUT_MS = 3000;
 
+// 目錄首頁和檔名是兩個快取項目，兩種開啟方式都要預存。
 const PRECACHE_URLS = [
   "./",
   "index.html",
@@ -27,6 +29,7 @@ const PRECACHE_URLS = [
   "fonts/sarasa-mono-tc-bold.woff2",
 ];
 
+// 狀態碼 206 只包含部分內容，不能拿來取代完整檔案。
 function isCacheable(response) {
   return Boolean(
     response &&
@@ -50,6 +53,7 @@ async function cacheAsset(cache, path) {
   await cache.put(url, response);
 }
 
+// 只有開啟頁面時會去掉查詢參數，讓不同參數共用同一份離線頁面。
 function cacheKeyFor(request) {
   if (request.mode === "navigate") {
     const url = new URL(request.url);
@@ -112,11 +116,13 @@ async function networkFirst(request, event) {
     ]);
     clearTimeout(timerId);
 
+    // 逾時只代表先查快取。找不到時繼續等原本的請求，避免重抓。
     if (race === "timeout") {
       const cached = await matchCache(request);
       return cached || networkPromise;
     }
 
+    // 收到錯誤頁也算請求完成，還要檢查回應才能決定是否優先用快取。
     if (race.ok) {
       if (isCacheable(race.response)) return race.response;
       const cached = await matchCache(request);
@@ -168,6 +174,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // 同一來源的其他網站也可能有快取，只清掉看板自己的舊版本。
       const keys = await caches.keys();
       await Promise.all(
         keys

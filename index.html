@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 設定頁和公播共用這份文件。app.js 切換畫面，styles/tool.css 負責排版。 -->
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
@@ -67,6 +68,7 @@
         <section>
           <div class="frame" id="preview"></div>
           <label class="row">試看
+            <!-- 選項值是試看的剩餘秒數。空值代表即時，零代表時間到。 -->
             <select class="kit-input" id="demo">
               <option value="">即時畫面</option>
               <option value="3605">超過半小時</option>
@@ -84,12 +86,14 @@
   </div>
   <section id="stage" hidden tabindex="-1" aria-label="倒數看板">
     <div id="display"></div>
+    <!-- display.js 讀取按鈕的動作名稱，交給 app.js 處理。 -->
     <nav id="hud" hidden aria-label="顯示控制">
       <button class="kit-button" data-action="fullscreen" id="full">全螢幕</button>
       <button class="kit-button" data-action="toggleHud">隱藏</button>
       <button class="kit-button" data-action="exit">回設定</button>
     </nav>
   </section>
+  <!-- app.js 把這份範本各複製一份到縮圖和公播區，兩邊的文字能分開更新。 -->
   <template id="art">
     <div class="board">
       <div class="signature">
