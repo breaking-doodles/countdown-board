@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>亂入中倒數看板</title>
+  <meta name="description" content="排好開幕、活動和閉館時間，讓吉祥物陪你倒數。">
+  <meta name="theme-color" content="#40c2c2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="亂入中 Breaking Doodles">
+  <meta property="og:url" content="https://breaking-doodles.github.io/countdown-board/">
+  <meta property="og:title" content="亂入中倒數看板">
+  <meta property="og:description" content="排好開幕、活動和閉館時間，讓吉祥物陪你倒數。">
+  <meta property="og:image" content="https://breaking-doodles.github.io/countdown-board/assets/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="亂入中倒數看板預覽圖">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/kit.css">
+  <link rel="stylesheet" href="styles/tool.css">
+</head>
+<body>
+  <div id="setup">
+    <header class="kit-header">
+      <div class="kit-brand">
+        <img src="assets/logo/logo-mark.svg" alt="">
+        <img src="assets/logo/wordmark-zh.svg" alt="亂入中">
+      </div>
+      <div class="kit-say">
+        <img src="assets/mascots/clipdrop-sticker.svg" alt="">
+        <h1 class="kit-title">倒數看板</h1>
+        <img src="assets/mascots/bezier-sticker.svg" alt="">
+      </div>
+      <a class="kit-back" href="/doodle-portal/">回入口網站</a>
+    </header>
+    <main>
+      <div class="row">
+        <h2 class="kit-section">行程表 <span id="count"></span></h2>
+        <span id="offline" role="status">準備中</span>
+        <button class="kit-button is-primary" id="start" disabled>開始顯示</button>
+      </div>
+      <div class="workspace">
+        <section>
+          <form id="editor">
+            <label>名稱（最多 12 字）<input class="kit-input" id="name" required placeholder="例如：塗鴉接力"></label>
+            <label>類型<select class="kit-input" id="type">
+              <option value="open">開幕</option>
+              <option value="event" selected>活動</option>
+              <option value="close">閉館</option>
+            </select></label>
+            <label>日期（留空為每天）<input class="kit-input" id="date" type="date" max="9999-12-31"></label>
+            <label>時間<input class="kit-input" id="clock" type="time" required></label>
+            <div class="row">
+              <button class="kit-button" type="button" id="cancel" hidden>取消</button>
+              <button class="kit-button" id="save">新增行程</button>
+            </div>
+          </form>
+          <p id="notice" role="status"></p>
+          <ol id="list"></ol>
+        </section>
+        <section>
+          <div class="frame" id="preview"></div>
+          <label class="row">試看
+            <select class="kit-input" id="demo">
+              <option value="">即時畫面</option>
+              <option value="3605">超過半小時</option>
+              <option value="900">半小時內</option>
+              <option value="180">最後五分鐘</option>
+              <option value="30">最後一分鐘</option>
+              <option value="0">時間到</option>
+            </select>
+          </label>
+          <p>試看只影響縮圖。公播時按 H 看控制列，F 切換全螢幕，Esc 回設定。</p>
+        </section>
+      </div>
+    </main>
+
+  </div>
+  <section id="stage" hidden tabindex="-1" aria-label="倒數看板">
+    <div id="display"></div>
+    <nav id="hud" hidden aria-label="顯示控制">
+      <button class="kit-button" data-action="fullscreen" id="full">全螢幕</button>
+      <button class="kit-button" data-action="toggleHud">隱藏</button>
+      <button class="kit-button" data-action="exit">回設定</button>
+    </nav>
+  </section>
+  <template id="art">
+    <div class="board">
+      <div class="signature">
+        <img src="assets/logo/logo-mark.svg" alt="">
+        <img src="assets/logo/wordmark-zh.svg" alt="亂入中">
+      </div>
+      <strong></strong>
+      <div role="timer"></div>
+      <div class="target"></div>
+      <div class="next"></div>
+      <img class="left" src="assets/mascots/clipdrop-sticker.svg" alt="">
+      <img class="right" src="assets/mascots/bezier-sticker.svg" alt="">
+    </div>
+  </template>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
