@@ -149,6 +149,20 @@ button:disabled { opacity: .55; cursor: default; }
   transform-origin: bottom center;
   animation: waveBye 1.9s ease-in-out infinite alternate;
 }
+/* 乖乖彩蛋：平常藏在左下角青色地面後方，倒數歸零時探頭一次再縮回。 */
+.board > .snack {
+  z-index: 0;
+  height: min(14cqh, 15cqw);
+  left: 4%;
+  bottom: 12.5%;
+  opacity: 0;
+  transform: translateY(120%);
+  transform-origin: bottom center;
+  animation: none;
+}
+.board.now > .snack {
+  animation: snackPeek 6s ease-in-out 1 both;
+}
 /* 動作細節。揮手時沿用會合的位置，沒有設定偏移量就留在原位。 */
 @keyframes drift { to { transform: rotate(calc(var(--side) * 6deg)); } }
 @keyframes arrive {
@@ -162,16 +176,26 @@ button:disabled { opacity: .55; cursor: default; }
   from { transform: translateX(var(--shift, 0px)) rotate(-6deg); }
   to { transform: translateX(var(--shift, 0px)) rotate(6deg); }
 }
+@keyframes snackPeek {
+  0% { transform: translateY(120%); opacity: 0; }
+  2% { transform: translateY(120%); opacity: 1; }
+  11% { transform: translateY(-6%); opacity: 1; }
+  17%, 82% { transform: translateY(0); opacity: 1; }
+  98% { transform: translateY(120%); opacity: 1; }
+  100% { transform: translateY(120%); opacity: 0; }
+}
 /* 直式看板下移標誌與標題，縮短吉祥物進場的水平距離。 */
 @container (aspect-ratio < 1) {
   .signature { top: 10%; }
   .board strong { top: 23%; }
   .now strong, .end strong { top: 38%; }
   .walk > img { --entry: -43%; }
+  .board > .snack { bottom: 15.5%; }
 }
 /* 減少動態效果時停用動畫，用固定姿勢區分階段。 */
 @media (prefers-reduced-motion: reduce) {
   .board > img { animation: none; }
   .walk > img { transform: rotate(calc(var(--side) * 5deg)); }
   .bounce > img { transform: translate(calc(var(--side) * 5cqw), -12%); }
+  .board.now > .snack { animation: none; opacity: 1; transform: none; }
 }
