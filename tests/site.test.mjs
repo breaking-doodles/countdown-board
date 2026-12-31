@@ -42,3 +42,14 @@ test("首頁、入口網站與部署清單使用獨立站路徑", () => {
     assert.ok(files.includes(path), path);
   }
 });
+
+// 共用樣式每天自動同步並上線，新版多用一張圖而這裡沒有時，要在部署前擋下來。
+test("樣式引用的圖片和字體都存在", () => {
+  for (const css of ["styles/kit.css", "styles/tool.css"]) {
+    const base = new URL(`../${css}`, import.meta.url);
+    for (const [, ref] of readFileSync(base, "utf8").matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      if (ref.startsWith("data:") || ref.startsWith("%23")) continue; // 寫在樣式裡的圖
+      assert.ok(existsSync(new URL(ref, base)), `${css}：${ref}`);
+    }
+  }
+});
