@@ -1,6 +1,6 @@
 // 替 index.html 和公播資源提供離線快取，並回覆 display.js 的離線狀態查詢。
 const CACHE_PREFIX = "countdown-board-";
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const NETWORK_TIMEOUT_MS = 3000;
 
 // 目錄首頁和檔名是兩個快取項目，兩種開啟方式都要預存。
@@ -20,6 +20,7 @@ const PRECACHE_URLS = [
   "assets/logo/wordmark-zh.svg",
   "assets/mascots/bezier-sticker.svg",
   "assets/mascots/clipdrop-sticker.svg",
+  "assets/mascots/snack-bag.svg",
   "assets/shapes/halftone.svg",
   "assets/shapes/marker-pin.svg",
   "fonts/genseki-tw-400-cjk.woff2",

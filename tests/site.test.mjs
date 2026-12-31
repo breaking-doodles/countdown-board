@@ -56,3 +56,9 @@ test("樣式引用的圖片和字體都存在", () => {
     }
   }
 });
+
+test("倒數範本與離線預存清單都包含零食包圖檔", () => {
+  const art = html.match(/<template id="art">[\s\S]*?<\/template>/)?.[0] ?? "";
+  assert.match(art, /<img[^>]*class="snack"[^>]*src="assets\/mascots\/snack-bag\.svg"[^>]*alt=""[^>]*>/);
+  assert.ok(read("sw.js").includes('"assets/mascots/snack-bag.svg"'));
+});
