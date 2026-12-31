@@ -39,3 +39,12 @@ test("吉祥物階段與三種到點訊息", () => {
     ["rest","walk","walk","bounce","bounce","rush","rush","now","now"]);
   assert.deepEqual([...messages.values()], ["開始了！","活動開始！","今天到這裡，謝謝你來亂入"]);
 });
+
+test("同一時刻的行程輪流顯示，下一場是更晚的時刻", async () => {
+  const { pick, untilNextSecond } = await import("../countdown-core.js");
+  const events = [{ target: 9, id: "a" }, { target: 9, id: "b" }, { target: 20, id: "c" }];
+  assert.deepEqual(pick(events, 0).map(e => e.id), ["a", "c"]);
+  assert.deepEqual(pick(events, 5000).map(e => e.id), ["b", "c"]);
+  assert.deepEqual(pick([], 0), [undefined, undefined]);
+  assert.equal(untilNextSecond(1997), 18);
+});

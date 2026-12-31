@@ -50,6 +50,16 @@ export function occurrence(item, now) {
   return +target;
 }
 
+/** 同一時刻有多個行程時每 5 秒輪流顯示，下一場只取更晚的時刻。 */
+export function pick(events, now) {
+  const group = events.filter(e => e.target === events[0].target);
+  const current = group[Math.floor(now / 5000) % group.length];
+  return [current, events.find(e => e.target > current?.target)];
+}
+
+/** 距離下一個整秒的毫秒數，加一點緩衝避免提早觸發。 */
+export const untilNextSecond = now => 1015 - now % 1000;
+
 export function upcoming(items, now) {
   const events = [];
   for (const item of items) {

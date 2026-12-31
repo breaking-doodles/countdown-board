@@ -39,22 +39,18 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
     byId("start").focus();
   }
 
-  let keepShowing = false;
   async function fullscreen() {
-    keepShowing = Boolean(document.fullscreenElement);
+    // 意外掉出全螢幕時仍留在觀眾畫面，不會露出設定頁。
     try {
-      if (keepShowing) await document.exitFullscreen();
+      if (document.fullscreenElement) await document.exitFullscreen();
       else await stage.requestFullscreen();
     } catch {
-      keepShowing = false;
+      // 不能全螢幕時在視窗內顯示。
     }
   }
 
   document.onfullscreenchange = () => {
     byId("full").textContent = document.fullscreenElement ? "退出全螢幕" : "全螢幕";
-    // 瀏覽器可能攔下 Esc，只有主動切回視窗才保留畫面。
-    if (!stage.hidden && !document.fullscreenElement && !keepShowing) exit();
-    keepShowing = false;
   };
 
   hud.onclick = event => {
@@ -89,12 +85,15 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
       status.textContent = "這個瀏覽器不支援";
       return;
     }
+    // 安裝失敗時 ready 不會有回應，先排好重試。
+    retry = setTimeout(checkOffline, 30000);
     try {
       await navigator.serviceWorker.register("sw.js");
       const { active } = await navigator.serviceWorker.ready;
       const { port1, port2 } = new MessageChannel();
       port1.onmessage = ({ data }) => {
         port1.close();
+        clearTimeout(retry);
         const ready = data?.ready === true;
         status.textContent = ready ? "可離線使用" : "準備中";
         if (!ready) retry = setTimeout(checkOffline, 15000);
@@ -102,6 +101,7 @@ export function setupDisplay({ tick, act, keyToAction, onExit }) {
       active.postMessage({ type: "offline-status" }, [port2]);
     } catch {
       status.textContent = "準備中";
+      clearTimeout(retry);
       retry = setTimeout(checkOffline, 15000);
     }
   }
