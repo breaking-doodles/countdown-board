@@ -297,7 +297,7 @@
 
       <div class="actions">
         <a class="btn btn-primary" href="./">回倒數看板</a>
-        <button type="button" class="btn btn-secondary" id="go-back">回上一頁</button>
+        <a class="btn btn-secondary" href="/doodle-portal/">回入口網站</a>
       </div>
 
       <p class="credit">國立雲林科技大學 數位媒體設計系 · 116 級畢業製作</p>
@@ -311,11 +311,5 @@
         </svg>
       </div>
     </main>
-    <script>
-      document.getElementById('go-back').addEventListener('click', () => {
-        if (history.length > 1) history.back();
-        else location.href = document.baseURI;
-      });
-    </script>
-  </body>
+</body>
 </html>

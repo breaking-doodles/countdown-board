@@ -1,0 +1,65 @@
+export const STORAGE_KEY = "breaking-doodles-countdown-v1";
+export const LIMIT = 12;
+export const messages = new Map([
+  ["open", "開始了！"], ["event", "活動開始！"], ["close", "今天到這裡，謝謝你來亂入"],
+]);
+
+export function valid(item) {
+  if (!item || typeof item.name !== "string" || !item.name.trim() ||
+      [...item.name].length > 12 || !messages.has(item.type) ||
+      typeof item.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time)) return false;
+  if (item.date === "") return true;
+  if (typeof item.date !== "string" || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(item.date)) return false;
+  const date = new Date(item.date);
+  return Number.isFinite(+date) && date.toISOString().startsWith(item.date);
+}
+
+export function parseSchedule(raw) {
+  try {
+    const items = JSON.parse(raw);
+    return Array.isArray(items) ? items.filter(valid).slice(0, LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
+const pad = n => String(n).padStart(2, "0");
+
+export function formatDuration(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const tail = pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
+  const hours = Math.floor(seconds / 3600);
+  if (ms > 86400000) return Math.floor(hours / 24) + " 天 " + pad(hours % 24) + ":" + tail;
+  return hours ? hours + ":" + tail : tail;
+}
+
+export function phase(ms) {
+  if (ms <= 0) return "now";
+  if (ms <= 60000) return "rush";
+  if (ms <= 300000) return "bounce";
+  return ms <= 1800000 ? "walk" : "rest";
+}
+
+export function occurrence(item, now) {
+  if (item.date) return +new Date(item.date + "T" + item.time);
+  const target = new Date(now);
+  const [hour, minute] = item.time.split(":").map(Number);
+  target.setHours(hour, minute, 0, 0);
+  // 保留時間到的整分鐘，跨日用當地日曆計算。
+  if (+target <= now - 60000) target.setDate(target.getDate() + 1);
+  return +target;
+}
+
+export function upcoming(items, now) {
+  const events = [];
+  for (const item of items) {
+    const target = occurrence(item, now);
+    if (target <= now - 60000) continue;
+    events.push({ item, target });
+    if (!item.date) {
+      const next = new Date(target);
+      events.push({ item, target: next.setDate(next.getDate() + 1) });
+    }
+  }
+  return events.sort((a, b) => a.target - b.target);
+}

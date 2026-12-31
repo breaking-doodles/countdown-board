@@ -1,39 +1,25 @@
-/** 倒數看板與大螢幕待機頁的離線快取；只管理 countdown-board-* 快取。 */
-
 const CACHE_PREFIX = "countdown-board-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE_URLS = [
   "./",
   "index.html",
-  "standby.html",
   "app.js",
-  "patterns.js",
-  "year.js",
-  "standby.js",
-  "standby-core.js",
+  "display.js",
+  "countdown-core.js",
   "styles/tokens.css",
   "styles/fonts.css",
   "styles/kit.css",
   "styles/tool.css",
-  "styles/standby.css",
   "assets/logo/favicon.svg",
   "assets/logo/lockup-en-arrows.svg",
   "assets/logo/logo-mark.svg",
   "assets/logo/wordmark-zh.svg",
   "assets/mascots/bezier-sticker.svg",
   "assets/mascots/clipdrop-sticker.svg",
-  "assets/shapes/arrow-diagonal.svg",
-  "assets/shapes/arrow-long.svg",
-  "assets/shapes/bubble.svg",
-  "assets/shapes/cross.svg",
   "assets/shapes/halftone.svg",
   "assets/shapes/marker-pin.svg",
-  "assets/shapes/ring-beaded.svg",
-  "assets/shapes/ring-dotted-pink.svg",
-  "assets/shapes/rings-cluster.svg",
-  "assets/shapes/starburst.svg",
   "fonts/genseki-tw-400-cjk.woff2",
   "fonts/genseki-tw-400-latin.woff2",
   "fonts/genseki-tw-700-cjk.woff2",

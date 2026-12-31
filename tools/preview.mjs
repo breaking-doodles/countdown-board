@@ -8,7 +8,7 @@ const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const base = "/countdown-board/";
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, "http://local").pathname);
     if (!path.startsWith(base)) throw new Error("not found");
@@ -19,4 +19,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("找不到檔案");
   }
-}).listen(4188, "127.0.0.1", () => console.log("http://127.0.0.1:4188" + base));
+}).listen(Number(process.env.PORT ?? 4188), "127.0.0.1", () => console.log("http://127.0.0.1:" + server.address().port + base));
